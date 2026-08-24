@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F6F2">
+<title>Zac&rsquo;s Daily Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style id="app-css">
+  :root {
+    --paper: #F5F6F2;
+    --card: #FDFDFB;
+    --ink: #20291F;
+    --muted: #5C685C;
+    --line: #D8DED4;
+    --accent: #3E7A54;
+    --accent-ink: #2C5C3E;
+    --accent-soft: #E4EEE4;
+    --floor-bg: #F6EFDF;
+    --floor-edge: #C9A45C;
+    --floor-ink: #6E5622;
+    --chip-bg: #EDF1EA;
+    --done: #9AA694;
+    --nav-bg: #FDFDFBF2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #171B16;
+      --card: #1F2520;
+      --ink: #E3E8DF;
+      --muted: #9AA694;
+      --line: #333B31;
+      --accent: #74B389;
+      --accent-ink: #8FC7A1;
+      --accent-soft: #23342A;
+      --floor-bg: #2A2617;
+      --floor-edge: #A98B45;
+      --floor-ink: #D3B96F;
+      --chip-bg: #262D25;
+      --done: #5C685C;
+      --nav-bg: #1F2520F2;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Public Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  input[type="text"], textarea {
+    font: inherit; color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 0.5rem 0.7rem; width: 100%;
+  }
+  textarea { font-size: 0.78rem; font-family: Consolas, monospace; min-height: 6rem; }
+  input::placeholder { color: var(--muted); opacity: 0.8; }
+
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 0 1rem 6.5rem; }
+
+  .app-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 0 0.8rem;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 1.2rem;
+  }
+  .app-title { font-family: "Newsreader", Georgia, serif; font-size: 1.45rem; font-weight: 600; }
+  .save-chip { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .save-chip.warn { color: var(--floor-ink); }
+
+  h2 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.35rem; line-height: 1.2; margin: 0 0 0.3rem; text-wrap: balance; }
+  h3 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.1rem; margin: 0; }
+  .eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 0.3rem; }
+  .sub { color: var(--muted); font-size: 0.92rem; margin: 0.2rem 0 1rem; max-width: 58ch; }
+  p { max-width: 62ch; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* ticks */
+  .row { display: grid; grid-template-columns: 2.1rem 1fr; gap: 0.7rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .row:last-child { border-bottom: none; }
+  .chk {
+    width: 1.7rem; height: 1.7rem; border: 2px solid var(--muted); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 700; color: transparent;
+    margin-top: 0.1rem; flex: none;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .chk[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  @media (prefers-reduced-motion: reduce) { .chk { transition: none; } }
+  .row.done .r-name, .row.done .r-desc { color: var(--done); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .r-time { font-variant-numeric: tabular-nums; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent-ink); }
+  .r-name { font-weight: 600; }
+  .r-desc { font-size: 0.88rem; color: var(--muted); margin-top: 0.1rem; }
+  .r-floor {
+    margin-top: 0.4rem; font-size: 0.82rem; color: var(--floor-ink);
+    background: var(--floor-bg); border-left: 3px solid var(--floor-edge);
+    border-radius: 0 6px 6px 0; padding: 0.3rem 0.6rem; max-width: 50ch;
+  }
+  .r-floor b { text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.1em; margin-right: 0.3rem; }
+  .row.info { grid-template-columns: 1fr; padding-left: 2.8rem; }
+
+  /* low battery */
+  .low-card { background: var(--floor-bg); border: 1px solid var(--floor-edge); }
+  .low-card h3, .low-card .low-note { color: var(--floor-ink); }
+  .low-note { font-size: 0.88rem; margin: 0.3rem 0 0.5rem; }
+  .low-toggle { display: flex; align-items: center; gap: 0.7rem; justify-content: space-between; }
+  .switch {
+    width: 3rem; height: 1.7rem; border-radius: 999px; border: 2px solid var(--muted);
+    position: relative; flex: none; transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 1.15rem; height: 1.15rem;
+    border-radius: 50%; background: var(--muted); transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .switch[aria-pressed="true"] { background: var(--floor-edge); border-color: var(--floor-edge); }
+  .switch[aria-pressed="true"]::after { transform: translateX(1.3rem); background: var(--card); }
+  @media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+
+  .chip {
+    display: inline-block; background: var(--chip-bg); color: var(--accent-ink);
+    border-radius: 999px; padding: 0.15rem 0.7rem;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  /* ladders */
+  .step { display: grid; grid-template-columns: 1.9rem 1fr; gap: 0.6rem; padding: 0.5rem 0; align-items: start; }
+  .step .chk { width: 1.45rem; height: 1.45rem; border-radius: 50%; font-size: 0.85rem; }
+  .step.past { color: var(--done); }
+  .step.past .s-text { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .step.future { color: var(--muted); }
+  .step.future .chk { border-color: var(--line); }
+  .step.active-step {
+    background: var(--accent-soft); border-radius: 8px;
+    padding: 0.5rem 0.5rem 0.5rem 0.4rem; margin: 0.15rem -0.5rem 0.15rem -0.4rem;
+  }
+  .up-next { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
+  .s-tools { display: flex; gap: 0.35rem; margin-top: 0.3rem; flex-wrap: wrap; }
+  .mini {
+    font-size: 0.78rem; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.5rem;
+    background: var(--card);
+  }
+  .mini.danger { color: #A4452F; }
+  @media (prefers-color-scheme: dark) { .mini.danger { color: #E08A6F; } }
+  .add-line { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+  .add-line input { flex: 1; }
+  .btn {
+    background: var(--accent); color: var(--card);
+    font-weight: 700; font-size: 0.85rem;
+    border-radius: 8px; padding: 0.5rem 0.9rem; flex: none;
+  }
+  .btn-ghost {
+    background: var(--card); color: var(--accent-ink); border: 1.5px solid var(--accent);
+    font-weight: 700; font-size: 0.85rem; border-radius: 8px; padding: 0.45rem 0.9rem; flex: none;
+  }
+  .ladder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
+  .ladder-prog { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .finished-badge { color: var(--accent-ink); font-weight: 700; font-size: 0.8rem; }
+
+  /* board */
+  .job { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+  .job:last-child { border-bottom: none; }
+  .job-text { flex: 1; }
+  .job.done-job .job-text { color: var(--done); text-decoration: line-through; }
+  .idea-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .idea-chips .mini { border-radius: 999px; }
+
+  /* menus */
+  .menu-item { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.35rem 0; }
+  .menu-item span { flex: 1; }
+  .menu-rule { font-size: 0.8rem; color: var(--muted); margin: 0.1rem 0 0.5rem; }
+  .x {
+    color: var(--muted); font-size: 0.95rem; line-height: 1; padding: 0.15rem 0.35rem;
+    border-radius: 5px;
+  }
+
+  /* contract */
+  .clauses { display: grid; gap: 1rem; margin-top: 0.8rem; }
+  @media (min-width: 34rem) { .clauses { grid-template-columns: 1fr 1fr; } }
+  .clause-col { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
+  .clause-col ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+  .clause-col li { margin: 0.35rem 0; font-size: 0.92rem; }
+  .deal { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .sig-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+  .sig-row input { max-width: 14rem; }
+  .signed-line { font-weight: 600; margin-top: 0.4rem; }
+  .amend { padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .amend:last-child { border-bottom: none; }
+  .amend .a-date { font-size: 0.75rem; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+
+  details { margin-top: 0.6rem; }
+  summary { cursor: pointer; font-weight: 600; color: var(--accent-ink); }
+  details p, details li { font-size: 0.92rem; }
+
+  /* nav */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+    padding: 0.4rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+  }
+  .nav-inner { max-width: 40rem; margin: 0 auto; display: flex; }
+  .nav button {
+    flex: 1; text-align: center; padding: 0.55rem 0.2rem; border-radius: 8px;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: var(--muted);
+  }
+  .nav button[aria-current="true"] { color: var(--accent-ink); background: var(--accent-soft); }
+
+  .week-list { margin: 0.4rem 0 0; padding-left: 1.15rem; }
+  .week-list li { margin: 0.35rem 0; font-size: 0.92rem; }
+  .stat { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="application/json" id="app-state">
+{
+  "rev": 1,
+  "updated": "2026-08-24",
+  "blockTimes": { "anchor": "8:30 – 9:00", "move": "9:30", "learn": "10:30", "lunch": "12:30", "build": "14:00", "contribute": "15:30", "open": "16:00", "land": "Evening" },
+  "menus": {
+    "move": ["Walk with a podcast or album", "Gym session (with Dad or solo)", "Swim", "Bike ride", "Bodyweight circuit at home", "Shoot hoops / kick a ball", "Long walk somewhere you haven't been"],
+    "learn": ["Coding — CS50 (Harvard, free) or freeCodeCamp", "Maths — Khan Academy or Brilliant", "A language — Duolingo + YouTube immersion", "Deep-dive a topic you already love, with notes", "Music / an instrument", "Drawing or 3D modelling (Blender is free)"],
+    "build": ["Code a game or a tool", "Build / upgrade a PC", "Edit videos — yours or a project channel", "Write the definitive guide to something you know deeply", "Learn to properly cook five meals", "Photography project with a real end goal", "Fix or restore something broken", "A backyard build — transform one corner of the yard, start to finish"],
+    "contribute": ["Dishes / kitchen reset", "Washing — on, out, folded", "Cook dinner one night a week", "Bins, lawns, car wash", "Groceries run with Dad"]
+  },
+  "ladders": [
+    { "id": "drive", "name": "Driving", "steps": [
+      { "id": "d1", "text": "Read the Road to Solo Driving handbook (free on the VicRoads site)", "done": false },
+      { "id": "d2", "text": "Do free practice learner tests online until you pass comfortably every time", "done": false },
+      { "id": "d3", "text": "Book and sit the learner permit test — eligible now", "done": false },
+      { "id": "d4", "text": "First supervised drive with Dad (a car park counts)", "done": false },
+      { "id": "d5", "text": "Start the logbook — chip away at 120 hours, a bit each week", "done": false },
+      { "id": "d6", "text": "At 18: hazard perception test", "done": false },
+      { "id": "d7", "text": "Drive test — P1 licence", "done": false }
+    ]},
+    { "id": "school", "name": "Finish Year 12, my way", "steps": [
+      { "id": "s1", "text": "One session: read how Virtual School Victoria works (VCE from home)", "done": false },
+      { "id": "s2", "text": "Five lines each on two other routes: adult VCE at TAFE, VCE Vocational Major", "done": false },
+      { "id": "s3", "text": "Talk the options through with Dad — pick one to try", "done": false },
+      { "id": "s4", "text": "Enrol", "done": false },
+      { "id": "s5", "text": "Finish the first unit", "done": false }
+    ]},
+    { "id": "job", "name": "Get a job", "steps": [
+      { "id": "j1", "text": "Draft a one-page resume (one Plan session)", "done": false },
+      { "id": "j2", "text": "Get Dad to look it over, then make the final version", "done": false },
+      { "id": "j3", "text": "Pick five places within easy reach", "done": false },
+      { "id": "j4", "text": "Apply to all five in one week", "done": false },
+      { "id": "j5", "text": "First shift survived", "done": false }
+    ]}
+  ],
+  "board": { "open": [], "done": [] },
+  "days": {},
+  "amendments": [ { "on": "2026-08-24", "text": "Version 1 agreed." } ],
+  "signatures": { "zac": null, "dad": null }
+}
+</script>
+
+<script id="app-code">
+(function () {
+  "use strict";
+
+  var LS_KEY = "zac-daily-map";
+  var state = null;
+  var saveTimer = null, storageOK = true;
+  var saveStatus = "saved";
+  var ui = { tab: "today", editLadders: {}, confirm: {} };
+
+  var BLOCKS = [
+    { id: "anchor", name: "Up & anchor", tick: true,
+      desc: "Out of bed by 9. Curtains, shower, real clothes, breakfast, big glass of water.",
+      floor: "Out of bed by 9, curtains open, water, dressed. That's it." },
+    { id: "move", name: "Move", tick: true,
+      desc: "30–45 min from the Move menu. Outside beats inside — morning daylight does real work on sleep and mood.",
+      floor: "10-minute walk around the block. Headphones allowed." },
+    { id: "learn", name: "Learn", tick: true,
+      desc: "45–60 min on your current Learn track. One track at a time; switch only at the Sunday review.",
+      floor: "15 minutes: one video, one exercise, one page." },
+    { id: "lunch", name: "Lunch & actually off", tick: false,
+      desc: "Eat, then genuinely free — games, YouTube, whatever. Scheduled downtime, not stolen time. Ends at 2." },
+    { id: "build", name: "Build / Plan", tick: true,
+      desc: "45–90 min on your project — or a Plan session: 30 min on the top rung of a ladder (Plans tab), three times a week.",
+      floor: "20 minutes — or write three lines about what the next step is." },
+    { id: "contribute", name: "Contribute", tick: true,
+      desc: "One household job from the menu. The house genuinely needs it; being needed is part of the point.",
+      floor: "The 10-minute version: dishes done or one load of washing on." },
+    { id: "open", name: "Open", tick: false,
+      desc: "Yours. No plan, no floor." },
+    { id: "land", name: "Land the plane", tick: true,
+      desc: "Dinner at the table. Screens off by 11 — tomorrow's 8:30 wake-up gets decided tonight.",
+      floor: "Screens off by 11. Non-negotiable, especially on low days." }
+  ];
+
+  var LOW_STEPS = [
+    "Out of bed by 9:00 anyway. This one doesn't bend.",
+    "Water, curtains, clothes.",
+    "Ten minutes outside. Around the block counts. Standing in the yard counts.",
+    "One 15-minute thing — any block's floor, your pick.",
+    "Tell Dad it's a low day. Out loud or by text. Information, not a confession."
+  ];
+
+  var IDEAS = ["Weeding a bed", "Pruning", "Mowing & edging", "Gutter clearing", "Mulching", "Pressure-washing", "Shed clear-out", "Staining / oiling", "A planting project"];
+
+  var TABS = [
+    { id: "today", label: "Today" },
+    { id: "plans", label: "Plans" },
+    { id: "board", label: "Board" },
+    { id: "menus", label: "Menus" },
+    { id: "sunday", label: "Sunday" }
+  ];
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function uid() { return "i" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function niceDate() {
+    var d = new Date();
+    return d.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function shortDate() {
+    return new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function day() {
+    var k = todayKey();
+    if (!state.days[k]) state.days[k] = { low: false, ticks: {}, note: "" };
+    return state.days[k];
+  }
+  function dayRead() {
+    return state.days[todayKey()] || { low: false, ticks: {}, note: "" };
+  }
+  function nonZero(d) {
+    if (!d || !d.ticks) return false;
+    for (var k in d.ticks) if (d.ticks[k]) return true;
+    return false;
+  }
+  function weekNonZero() {
+    var now = new Date();
+    var dow = (now.getDay() + 6) % 7; // Monday = 0
+    var count = 0;
+    for (var i = 0; i <= dow; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (dow - i));
+      var key = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      if (nonZero(state.days[key])) count++;
+    }
+    return count;
+  }
+  function activeStep(l) {
+    for (var i = 0; i < l.steps.length; i++) if (!l.steps[i].done) return l.steps[i];
+    return null;
+  }
+  function looksLikeState(s) {
+    return s && typeof s === "object" && typeof s.rev === "number" &&
+      s.menus && s.ladders && s.board && s.days;
+  }
+
+  /* ---------- persistence: this device only ---------- */
+
+  function mutate(fn) {
+    fn();
+    state.rev++;
+    state.updated = new Date().toISOString();
+    render();
+    scheduleSave();
+  }
+  function scheduleSave() {
+    saveStatus = "saving";
+    renderChip();
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 400);
+  }
+  function doSave() {
+    saveTimer = null;
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      storageOK = true;
+      saveStatus = "saved";
+    } catch (e) {
+      storageOK = false;
+      saveStatus = "blocked";
+    }
+    renderChip();
+  }
+
+  /* ---------- rendering ---------- */
+
+  function chipText() {
+    if (saveStatus === "saved") return "Saved on this phone";
+    if (saveStatus === "saving") return "Saving…";
+    if (saveStatus === "blocked") return "Not saving — storage blocked";
+    return "";
+  }
+  function renderChip() {
+    var el = document.getElementById("savechip");
+    if (!el) return;
+    el.textContent = chipText();
+    el.className = "save-chip" + (saveStatus === "blocked" ? " warn" : "");
+  }
+
+  function header() {
+    return '<div class="app-head"><div class="app-title">Zac’s Daily Map</div>' +
+      '<div id="savechip" class="save-chip' + (saveStatus === "blocked" ? " warn" : "") + '">' + esc(chipText()) + "</div></div>" +
+      (storageOK ? "" : '<div class="banner">This browser is blocking storage (private-browsing mode does this) — ticks won’t survive closing the tab. Open the link in your normal browser.</div>');
+  }
+
+  function nav() {
+    var b = TABS.map(function (t) {
+      return '<button data-act="tab" data-id="' + t.id + '" aria-current="' + (ui.tab === t.id) + '">' + t.label + "</button>";
+    }).join("");
+    return '<nav class="nav"><div class="nav-inner">' + b + "</div></nav>";
+  }
+
+  function renderToday() {
+    var d = dayRead();
+    var h = '<div class="eyebrow">' + esc(niceDate()) + "</div>" +
+      '<h2>' + (d.low ? "The low-battery day" : "The day") + "</h2>" +
+      '<p class="sub">This week: <span class="stat">' + weekNonZero() + '</span> non-zero ' + (weekNonZero() === 1 ? "day" : "days") + '. A day with one box ticked is a non-zero day — floors count in full.</p>';
+
+    h += '<div class="card low-card"><div class="low-toggle"><div><h3>Low-battery day</h3>' +
+      '<p class="low-note">Everything feels pointless before you’ve started? That’s today’s weather, not a verdict. Flip this and run the short day — it counts as complete.</p></div>' +
+      '<button class="switch" data-act="low" aria-pressed="' + !!d.low + '" aria-label="Low-battery day"></button></div></div>';
+
+    if (d.low) {
+      h += '<div class="card">';
+      LOW_STEPS.forEach(function (s, i) {
+        var on = !!d.ticks["low" + i];
+        h += '<div class="row' + (on ? " done" : "") + '">' +
+          '<button class="chk" data-act="tick" data-id="low' + i + '" aria-pressed="' + on + '" aria-label="' + esc(s) + '">✓</button>' +
+          '<div><div class="r-name">' + esc(s) + "</div></div></div>";
+      });
+      h += '<p class="sub" style="margin:0.6rem 0 0;">Do these five and the day is complete. Full stop. Three low days in a row = say it to Dad and look at it together.</p></div>';
+    } else {
+      h += '<div class="card">';
+      BLOCKS.forEach(function (b) {
+        var t = state.blockTimes[b.id] || "";
+        if (!b.tick) {
+          h += '<div class="row info"><div><div class="r-time">' + esc(t) + '</div><div class="r-name">' + esc(b.name) + '</div><div class="r-desc">' + esc(b.desc) + "</div></div></div>";
+          return;
+        }
+        var on = !!d.ticks[b.id];
+        h += '<div class="row' + (on ? " done" : "") + '">' +
+          '<button class="chk" data-act="tick" data-id="' + b.id + '" aria-pressed="' + on + '" aria-label="' + esc(b.name) + '">✓</button>' +
+          '<div><div class="r-time">' + esc(t) + '</div><div class="r-name">' + esc(b.name) + '</div>' +
+          '<div class="r-desc">' + esc(b.desc) + "</div>" +
+          (b.floor ? '<div class="r-floor"><b>Floor</b>' + esc(b.floor) + "</div>" : "") +
+          "</div></div>";
+      });
+      h += "</div>";
+
+      var rungs = state.ladders.map(function (l) {
+        var a = activeStep(l);
+        return a ? '<div class="row info" style="padding-left:0;"><div><div class="r-time">' + esc(l.name.toUpperCase()) + '</div><div class="r-desc">' + esc(a.text) + "</div></div></div>" : "";
+      }).join("");
+      if (rungs) {
+        h += '<div class="card"><h3>Up next on your ladders</h3><p class="sub" style="margin-bottom:0.2rem;">For Plan sessions — one rung at a time. Tick rungs off in the Plans tab.</p>' + rungs + "</div>";
+      }
+    }
+
+    h += '<div class="card"><h3>One thing I did today</h3><div class="add-line">' +
+      '<input type="text" id="daynote" value="' + esc(d.note || "") + '" placeholder="Anything. Small counts." data-enter="note">' +
+      '<button class="btn-ghost" data-act="note">Keep</button></div></div>';
+
+    h += '<details class="card" style="margin-top:0;"><summary>How this works (read once)</summary>' +
+      "<p><strong>Action first, motivation second.</strong> You’ll rarely feel like starting — the wanting comes back <em>after</em> you’ve been moving, not before. So the map decides, you just do the next block.</p>" +
+      "<p><strong>Every block has a floor</strong> — the smallest version that still counts, in full. <strong>No zero days</strong> is the only real rule.</p>" +
+      "<p><strong>Same skeleton, different fillings.</strong> Menus fill the blocks; change anything at the Sunday review — never mid-week, so a flat Tuesday can’t unpick what Sunday-you decided.</p>" +
+      "<p><strong>Each morning resets.</strong> Missed blocks don’t roll over. Yesterday doesn’t owe today anything.</p></details>";
+
+    return h;
+  }
+
+  function renderPlans() {
+    var h = '<div class="eyebrow">Plan something</div><h2>Ladders</h2>' +
+      '<p class="sub">Every goal is a ladder: one rung at a time, and when a rung is done the next one takes its place. The highlighted rung is the only one that matters today. Research counts as a rung — nobody’s choosing a life on a Tuesday.</p>';
+
+    state.ladders.forEach(function (l) {
+      var doneCount = l.steps.filter(function (s) { return s.done; }).length;
+      var finished = doneCount === l.steps.length && l.steps.length > 0;
+      var editing = !!ui.editLadders[l.id];
+      var act = activeStep(l);
+
+      h += '<div class="card"><div class="ladder-head"><h3>' + esc(l.name) + "</h3>" +
+        '<span class="ladder-prog">' + (finished ? '<span class="finished-badge">Finished</span>' : doneCount + " / " + l.steps.length) + "</span></div>";
+
+      l.steps.forEach(function (s, idx) {
+        var cls = s.done ? "past" : (act && s.id === act.id ? "active-step" : "future");
+        h += '<div class="step ' + cls + '">' +
+          '<button class="chk" data-act="step" data-lid="' + l.id + '" data-id="' + s.id + '" aria-pressed="' + s.done + '" aria-label="' + esc(s.text) + '">✓</button>' +
+          "<div>" + (act && s.id === act.id && !s.done ? '<div class="up-next">Up next</div>' : "");
+        if (editing) {
+          h += '<input type="text" value="' + esc(s.text) + '" data-stepinput="' + s.id + '">' +
+            '<div class="s-tools">' +
+            '<button class="mini" data-act="step-up" data-lid="' + l.id + '" data-id="' + s.id + '"' + (idx === 0 ? " disabled" : "") + '>↑</button>' +
+            '<button class="mini" data-act="step-down" data-lid="' + l.id + '" data-id="' + s.id + '"' + (idx === l.steps.length - 1 ? " disabled" : "") + '>↓</button>' +
+            '<button class="mini danger" data-act="step-del" data-lid="' + l.id + '" data-id="' + s.id + '">Remove</button></div>';
+        } else {
+          h += '<div class="s-text">' + esc(s.text) + "</div>";
+        }
+        h += "</div></div>";
+      });
+
+      h += '<div class="add-line"><input type="text" id="addstep-' + l.id + '" placeholder="Add a rung…" data-enter="step-add" data-lid="' + l.id + '">' +
+        '<button class="btn-ghost" data-act="step-add" data-lid="' + l.id + '">Add</button></div>' +
+        '<div class="s-tools" style="margin-top:0.7rem;">' +
+        '<button class="mini" data-act="ladder-edit" data-id="' + l.id + '">' + (editing ? "Done editing" : "Edit rungs") + "</button>" +
+        '<button class="mini danger" data-act="ladder-del" data-id="' + l.id + '">' + (ui.confirm["lad-" + l.id] ? "Tap again to delete" : "Delete ladder") + "</button>" +
+        "</div></div>";
+    });
+
+    h += '<div class="card"><h3>New ladder</h3><p class="sub" style="margin-bottom:0.3rem;">A goal, broken into rungs. First rung should be doable this week.</p>' +
+      '<div class="add-line"><input type="text" id="addladder" placeholder="Name it — e.g. Learn to fly, Fitness, First aid cert…" data-enter="ladder-add">' +
+      '<button class="btn" data-act="ladder-add">Create</button></div></div>';
+    return h;
+  }
+
+  function renderBoard() {
+    var h = '<div class="eyebrow">Real work, visible results</div><h2>The backyard board</h2>' +
+      '<p class="sub">The yard has a genuine backlog. Anyone can add a job; claim one, finish it properly — tools away, mess gone — and it moves to the done pile you can point at. A big job can replace Build for the day and counts as Move too.</p>';
+
+    h += '<div class="card"><div class="add-line"><input type="text" id="addjob" placeholder="Add a job…" data-enter="board-add">' +
+      '<button class="btn" data-act="board-add">Add</button></div>' +
+      '<div class="idea-chips">' + IDEAS.map(function (s) {
+        return '<button class="mini" data-act="board-idea" data-id="' + esc(s) + '">' + esc(s) + "</button>";
+      }).join("") + "</div></div>";
+
+    h += '<div class="card"><h3>On the board</h3>';
+    if (!state.board.open.length) h += '<p class="sub" style="margin:0.4rem 0 0;">Nothing listed. Dad — that’s your cue.</p>';
+    state.board.open.forEach(function (j) {
+      h += '<div class="job"><span class="job-text">' + esc(j.text) + "</span>" +
+        (j.claimed ? '<span class="chip">In progress</span>' : "") +
+        '<button class="mini" data-act="board-claim" data-id="' + j.id + '">' + (j.claimed ? "Unclaim" : "I’m on it") + "</button>" +
+        '<button class="mini" data-act="board-done" data-id="' + j.id + '">Done</button>' +
+        '<button class="x" data-act="board-del" data-id="' + j.id + '" aria-label="Remove job">×</button></div>';
+    });
+    h += "</div>";
+
+    if (state.board.done.length) {
+      h += '<details class="card" style="margin-top:0;" open><summary>Done pile (' + state.board.done.length + ")</summary>";
+      state.board.done.slice().reverse().forEach(function (j) {
+        h += '<div class="job done-job"><span class="job-text">' + esc(j.text) + '</span><span class="ladder-prog">' + esc(j.on || "") + "</span></div>";
+      });
+      h += "</details>";
+    }
+    return h;
+  }
+
+  function renderMenus() {
+    var meta = [
+      { id: "move", name: "Move", rule: "One per day. Outside beats inside when it’s a toss-up." },
+      { id: "learn", name: "Learn", rule: "One track at a time — minimum two weeks before switching, at a Sunday review." },
+      { id: "build", name: "Build", rule: "It must produce something someone else could see, use, or eat." },
+      { id: "contribute", name: "Contribute", rule: "One per day. Rotate so it stays fair." }
+    ];
+    var h = '<div class="eyebrow">The fillings</div><h2>Menus</h2>' +
+      '<p class="sub">These fill the blocks. Add and remove freely — if something has felt like homework three times running, replace it.</p>';
+    meta.forEach(function (m) {
+      h += '<div class="card"><h3>' + m.name + '</h3><p class="menu-rule">' + m.rule + "</p>";
+      (state.menus[m.id] || []).forEach(function (item, i) {
+        h += '<div class="menu-item"><span>' + esc(item) + '</span><button class="x" data-act="menu-del" data-menu="' + m.id + '" data-idx="' + i + '" aria-label="Remove">×</button></div>';
+      });
+      h += '<div class="add-line"><input type="text" id="addmenu-' + m.id + '" placeholder="Add to ' + m.name + '…" data-enter="menu-add" data-menu="' + m.id + '">' +
+        '<button class="btn-ghost" data-act="menu-add" data-menu="' + m.id + '">Add</button></div></div>';
+    });
+    return h;
+  }
+
+  function renderSunday() {
+    var h = '<div class="eyebrow">The bigger loop</div><h2>Sunday</h2>' +
+      '<p class="sub">Fifteen minutes with Dad, once a week. The only place the map gets edited — Sunday decisions are protected from Tuesday-morning moods, on both sides.</p>';
+
+    h += '<div class="card"><h3>The review, in order</h3><ol class="week-list">' +
+      "<li>Count the week’s non-zero days — floors count in full. (App says: <strong>" + weekNonZero() + " so far this week</strong>.)</li>" +
+      "<li>Anything feel like homework? Swap it in the Menus tab.</li>" +
+      "<li>Pick the Learn track and the Build focus for the week.</li>" +
+      "<li>Check the ladders — tick what got done, adjust the next rung.</li>" +
+      "<li>Book the week’s outing and the Dad-thing. Actually book them.</li>" +
+      "<li>Top up the backyard board.</li></ol></div>";
+
+    h += '<div class="card"><h3>The weekly rhythm</h3><ul class="week-list">' +
+      "<li><strong>Mon–Fri</strong> — skeleton days.</li>" +
+      "<li><strong>3× a week</strong> — a Plan session: 30 minutes on a ladder’s top rung, inside the Build block.</li>" +
+      "<li><strong>Once a week</strong> — one outing that isn’t the house.</li>" +
+      "<li><strong>Once a week</strong> — one thing with Dad. His job to protect the time; yours to show up.</li>" +
+      "<li><strong>Weekend</strong> — loose. Wake time within an hour of weekdays; the rest is optional.</li></ul></div>";
+
+    h += '<details class="card" style="margin-top:0;"><summary>Adjust the skeleton’s times</summary>';
+    BLOCKS.forEach(function (b) {
+      h += '<div class="add-line" style="align-items:center;"><span style="flex:1;font-size:0.9rem;">' + esc(b.name) + "</span>" +
+        '<input type="text" style="max-width:9rem;" value="' + esc(state.blockTimes[b.id] || "") + '" data-bt="' + b.id + '"></div>';
+    });
+    h += '<div class="add-line"><button class="btn" data-act="times-save">Save times</button></div></details>';
+
+    h += '<div class="card deal"><div class="eyebrow">Signed by both parties</div><h2 style="font-size:1.25rem;">The contract</h2>' +
+      "<p style=\"font-size:0.92rem;\">A plan is a suggestion; a contract binds both signatories, and either side can call out the other for breaching it.</p>" +
+      '<div class="clauses"><div class="clause-col"><h3>Zac agrees to</h3><ul>' +
+      "<li>Run the skeleton Monday to Friday — out of bed by 9:00, no zero days.</li>" +
+      "<li>Do at least the floor of each block. Floors count in full.</li>" +
+      "<li>Flag low-battery days out loud instead of disappearing into them.</li>" +
+      "<li>Turn up to the Sunday review — complaints and edits welcome.</li>" +
+      "<li>Finish board jobs properly — tools away, mess gone.</li></ul></div>" +
+      '<div class="clause-col"><h3>Dad agrees to</h3><ul>' +
+      "<li>Not police the map during the day. The map does the asking; a slipped block waits for Sunday.</li>" +
+      "<li>Count floors as fully done — no commentary, no “is that all”.</li>" +
+      "<li>Protect the weekly Dad-thing and the outing, whatever work throws at the week.</li>" +
+      "<li>Honour every edit agreed on a Sunday, including the ones he’d argue with.</li>" +
+      "<li>Keep the board stocked with real jobs — and when one’s done well, say so.</li></ul></div></div>" +
+      "<p style=\"font-size:0.92rem;margin-top:0.9rem;\"><strong>Amendments.</strong> Any clause except the two non-negotiables — up by 9:00, no zero days — can be renegotiated at any Sunday review. Nothing changes mid-week.</p>" +
+      "<p style=\"font-size:0.92rem;\"><strong>Term.</strong> Runs week to week, renewed by both of us turning up on Sunday.</p>";
+
+    ["zac", "dad"].forEach(function (who) {
+      var sig = state.signatures[who];
+      var label = who === "zac" ? "Zac" : "Dad";
+      if (sig) {
+        h += '<div class="signed-line">' + esc(label) + " — signed " + esc(sig.on) + (sig.name ? " (" + esc(sig.name) + ")" : "") + "</div>";
+      } else {
+        h += '<div class="sig-row"><input type="text" id="sig-' + who + '" placeholder="' + label + ' — type your name" data-enter="sign" data-who="' + who + '">' +
+          '<button class="btn-ghost" data-act="sign" data-who="' + who + '">Sign</button></div>';
+      }
+    });
+    h += "</div>";
+
+    h += '<div class="card"><h3>Amendments log</h3>';
+    state.amendments.forEach(function (a) {
+      h += '<div class="amend"><span class="a-date">' + esc(a.on) + "</span><br>" + esc(a.text) + "</div>";
+    });
+    h += '<div class="add-line"><input type="text" id="addamend" placeholder="What changed this Sunday…" data-enter="amend">' +
+      '<button class="btn-ghost" data-act="amend">Log it</button></div></div>';
+
+    h += '<details class="card" style="margin-top:0;"><summary>Backup &amp; move to another phone</summary>' +
+      "<p>Everything lives on this phone only — nothing is stored online. To back up or move to a new device: tap <strong>Show backup code</strong>, copy the text, send it to yourself, then on the other device paste it below and tap Restore.</p>" +
+      '<div class="s-tools"><button class="mini" data-act="backup-show">Show backup code</button>' +
+      '<button class="mini" data-act="backup-copy">Copy it</button></div>' +
+      '<textarea id="backup-box" placeholder="Backup code appears here — or paste one here to restore." aria-label="Backup code"></textarea>' +
+      '<div class="s-tools"><button class="mini danger" data-act="backup-restore">' +
+      (ui.confirm["restore"] ? "Tap again to replace everything on this device" : "Restore from pasted code") + "</button></div></details>";
+    return h;
+  }
+
+  function render() {
+    var body = "";
+    if (ui.tab === "today") body = renderToday();
+    else if (ui.tab === "plans") body = renderPlans();
+    else if (ui.tab === "board") body = renderBoard();
+    else if (ui.tab === "menus") body = renderMenus();
+    else body = renderSunday();
+    document.getElementById("root").innerHTML =
+      '<div class="wrap">' + header() + body + "</div>" + nav();
+  }
+
+  /* ---------- events ---------- */
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+  function clearConfirms() { ui.confirm = {}; }
+
+  function handle(act, el) {
+    var id = el.getAttribute("data-id");
+    var lid = el.getAttribute("data-lid");
+
+    if (act === "tab") {
+      ui.tab = id; clearConfirms();
+      try { sessionStorage.setItem("zdm-ui", JSON.stringify({ tab: ui.tab })); } catch (e) {}
+      render(); window.scrollTo(0, 0); return;
+    }
+    if (act === "low") { mutate(function () { day().low = !day().low; }); return; }
+    if (act === "tick") { mutate(function () { day().ticks[id] = !day().ticks[id]; }); return; }
+    if (act === "note") { mutate(function () { day().note = val("daynote"); }); return; }
+
+    if (act === "step") {
+      mutate(function () {
+        state.ladders.forEach(function (l) {
+          if (l.id !== lid) return;
+          l.steps.forEach(function (s) { if (s.id === id) s.done = !s.done; });
+        });
+      });
+      return;
+    }
+    if (act === "ladder-edit") {
+      if (ui.editLadders[id]) {
+        mutate(function () {
+          state.ladders.forEach(function (l) {
+            if (l.id !== id) return;
+            l.steps.forEach(function (s) {
+              var input = document.querySelector('[data-stepinput="' + s.id + '"]');
+              if (input && input.value.trim()) s.text = input.value.trim();
+            });
+          });
+        });
+        ui.editLadders[id] = false;
+        render();
+      } else {
+        ui.editLadders[id] = true;
+        render();
+      }
+      return;
+    }
+    if (act === "step-add") {
+      var t = val("addstep-" + lid);
+      if (!t) return;
+      mutate(function () {
+        state.ladders.forEach(function (l) {
+          if (l.id === lid) l.steps.push({ id: uid(), text: t, done: false });
+        });
+      });
+      return;
+    }
+    if (act === "step-del") {
+      mutate(function () {
+        state.ladders.forEach(function (l) {
+          if (l.id !== lid) return;
+          l.steps = l.steps.filter(function (s) { return s.id !== id; });
+        });
+      });
+      return;
+    }
+    if (act === "step-up" || act === "step-down") {
+      mutate(function () {
+        state.ladders.forEach(function (l) {
+          if (l.id !== lid) return;
+          var i = l.steps.findIndex(function (s) { return s.id === id; });
+          var j = act === "step-up" ? i - 1 : i + 1;
+          if (i < 0 || j < 0 || j >= l.steps.length) return;
+          var tmp = l.steps[i]; l.steps[i] = l.steps[j]; l.steps[j] = tmp;
+        });
+      });
+      return;
+    }
+    if (act === "ladder-add") {
+      var name = val("addladder");
+      if (!name) return;
+      mutate(function () { state.ladders.push({ id: uid(), name: name, steps: [] }); });
+      return;
+    }
+    if (act === "ladder-del") {
+      if (!ui.confirm["lad-" + id]) { ui.confirm["lad-" + id] = true; render(); return; }
+      clearConfirms();
+      mutate(function () {
+        state.ladders = state.ladders.filter(function (l) { return l.id !== id; });
+      });
+      return;
+    }
+
+    if (act === "board-add" || act === "board-idea") {
+      var jt = act === "board-idea" ? id : val("addjob");
+      if (!jt) return;
+      mutate(function () { state.board.open.push({ id: uid(), text: jt, claimed: false }); });
+      return;
+    }
+    if (act === "board-claim") {
+      mutate(function () {
+        state.board.open.forEach(function (j) { if (j.id === id) j.claimed = !j.claimed; });
+      });
+      return;
+    }
+    if (act === "board-done") {
+      mutate(function () {
+        var j = state.board.open.find(function (x) { return x.id === id; });
+        if (!j) return;
+        state.board.open = state.board.open.filter(function (x) { return x.id !== id; });
+        state.board.done.push({ id: j.id, text: j.text, on: shortDate() });
+      });
+      return;
+    }
+    if (act === "board-del") {
+      mutate(function () {
+        state.board.open = state.board.open.filter(function (x) { return x.id !== id; });
+      });
+      return;
+    }
+
+    if (act === "menu-add") {
+      var m = el.getAttribute("data-menu");
+      var mt = val("addmenu-" + m);
+      if (!mt) return;
+      mutate(function () { state.menus[m].push(mt); });
+      return;
+    }
+    if (act === "menu-del") {
+      var m2 = el.getAttribute("data-menu");
+      var idx = parseInt(el.getAttribute("data-idx"), 10);
+      mutate(function () { state.menus[m2].splice(idx, 1); });
+      return;
+    }
+
+    if (act === "times-save") {
+      mutate(function () {
+        var inputs = document.querySelectorAll("[data-bt]");
+        inputs.forEach(function (inp) {
+          state.blockTimes[inp.getAttribute("data-bt")] = inp.value.trim();
+        });
+      });
+      return;
+    }
+    if (act === "sign") {
+      var who = el.getAttribute("data-who");
+      var nm = val("sig-" + who);
+      if (!nm) return;
+      mutate(function () { state.signatures[who] = { name: nm, on: shortDate() }; });
+      return;
+    }
+    if (act === "amend") {
+      var at = val("addamend");
+      if (!at) return;
+      mutate(function () { state.amendments.push({ on: shortDate(), text: at }); });
+      return;
+    }
+
+    if (act === "backup-show") {
+      var box = document.getElementById("backup-box");
+      if (box) { box.value = JSON.stringify(state); box.select(); }
+      return;
+    }
+    if (act === "backup-copy") {
+      var box2 = document.getElementById("backup-box");
+      if (!box2) return;
+      if (!box2.value) box2.value = JSON.stringify(state);
+      box2.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box2.value).then(function () {
+          el.textContent = "Copied";
+        }).catch(function () {
+          el.textContent = "Select-all + copy by hand";
+        });
+      } else {
+        el.textContent = "Select-all + copy by hand";
+      }
+      return;
+    }
+    if (act === "backup-restore") {
+      var box3 = document.getElementById("backup-box");
+      var raw = box3 ? box3.value.trim() : "";
+      if (!raw) return;
+      if (!ui.confirm["restore"]) { ui.confirm["restore"] = true;
+        var keep = raw; render();
+        var box4 = document.getElementById("backup-box");
+        if (box4) box4.value = keep;
+        return;
+      }
+      clearConfirms();
+      var parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) {}
+      if (!looksLikeState(parsed)) {
+        var box5 = document.getElementById("backup-box");
+        render();
+        var box6 = document.getElementById("backup-box");
+        if (box6) box6.value = "That code didn't read as a valid backup — nothing was changed.";
+        return;
+      }
+      state = parsed;
+      mutate(function () {});
+      return;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+    var el = e.target.closest("[data-act]");
+    if (!el || el.disabled) return;
+    handle(el.getAttribute("data-act"), el);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (!e.target || !e.target.closest) return;
+    if (e.target.tagName === "TEXTAREA") return;
+    var el = e.target.closest("[data-enter]");
+    if (!el) return;
+    e.preventDefault();
+    handle(el.getAttribute("data-enter"), el);
+  });
+
+  /* ---------- init ---------- */
+
+  function init() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem("zdm-ui") || "null");
+      if (saved && saved.tab) ui.tab = saved.tab;
+    } catch (e) {}
+
+    var embedded = JSON.parse(document.getElementById("app-state").textContent);
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) {}
+    state = (looksLikeState(stored) && stored.rev >= embedded.rev) ? stored : embedded;
+
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { storageOK = false; saveStatus = "blocked"; }
+    render();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
