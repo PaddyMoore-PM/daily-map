@@ -233,11 +233,11 @@
 
 <script type="application/json" id="app-state">
 {
-  "rev": 1,
+  "rev": 16,
   "updated": "2026-08-24",
   "blockTimes": { "anchor": "8:30 – 9:00", "move": "9:30", "learn": "10:30", "lunch": "12:30", "build": "14:00", "contribute": "15:30", "open": "16:00", "land": "Evening" },
   "menus": {
-    "move": ["Walk with a podcast or album", "Gym session (with Dad or solo)", "Swim", "Bike ride", "Bodyweight circuit at home", "Shoot hoops / kick a ball", "Long walk somewhere you haven't been"],
+    "move": ["Walk with a podcast or album", "Gym session (with Dad or solo)", "Swim", "Bike ride", "Bodyweight circuit at home", "Shoot hoops / kick a ball", "Long walk somewhere you haven't been", "walk dog"],
     "learn": ["Coding — CS50 (Harvard, free) or freeCodeCamp", "Maths — Khan Academy or Brilliant", "A language — Duolingo + YouTube immersion", "Deep-dive a topic you already love, with notes", "Music / an instrument", "Drawing or 3D modelling (Blender is free)"],
     "build": ["Code a game or a tool", "Build / upgrade a PC", "Edit videos — yours or a project channel", "Write the definitive guide to something you know deeply", "Learn to properly cook five meals", "Photography project with a real end goal", "Fix or restore something broken", "A backyard build — transform one corner of the yard, start to finish"],
     "contribute": ["Dishes / kitchen reset", "Washing — on, out, folded", "Cook dinner one night a week", "Bins, lawns, car wash", "Groceries run with Dad"]
@@ -265,9 +265,15 @@
       { "id": "j3", "text": "Pick five places within easy reach", "done": false },
       { "id": "j4", "text": "Apply to all five in one week", "done": false },
       { "id": "j5", "text": "First shift survived", "done": false }
-    ]}
+    ]},
+    { "id": "fitness", "name": "fitness ladder", "steps": [] }
   ],
-  "board": { "open": [], "done": [] },
+  "board": { "open": [
+    { "id": "b1", "text": "Pruning", "claimed": false },
+    { "id": "b2", "text": "Mulching", "claimed": false },
+    { "id": "b3", "text": "Shed clear-out", "claimed": false },
+    { "id": "b4", "text": "A planting project", "claimed": false }
+  ], "done": [] },
   "days": {},
   "amendments": [ { "on": "2026-08-24", "text": "Version 1 agreed." } ],
   "signatures": { "zac": null, "dad": null }
