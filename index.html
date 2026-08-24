@@ -64,6 +64,11 @@
   }
   textarea { font-size: 0.78rem; font-family: Consolas, monospace; min-height: 6rem; }
   input::placeholder { color: var(--muted); opacity: 0.8; }
+  input[type="time"] {
+    font: inherit; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.6rem;
+  }
+  a.mini { text-decoration: none; display: inline-block; }
 
   .wrap { max-width: 40rem; margin: 0 auto; padding: 0 1rem 6.5rem; }
 
@@ -233,8 +238,9 @@
 
 <script type="application/json" id="app-state">
 {
-  "rev": 16,
+  "rev": 17,
   "updated": "2026-08-24",
+  "windDown": "22:30",
   "blockTimes": { "anchor": "8:30 – 9:00", "move": "9:30", "learn": "10:30", "lunch": "12:30", "build": "14:00", "contribute": "15:30", "open": "16:00", "land": "Evening" },
   "menus": {
     "move": ["Walk with a podcast or album", "Gym session (with Dad or solo)", "Swim", "Bike ride", "Bodyweight circuit at home", "Shoot hoops / kick a ball", "Long walk somewhere you haven't been", "walk dog"],
@@ -310,9 +316,8 @@
       floor: "The 10-minute version: dishes done or one load of washing on." },
     { id: "open", name: "Open", tick: false,
       desc: "Yours. No plan, no floor." },
-    { id: "land", name: "Land the plane", tick: true,
-      desc: "Dinner at the table. Screens off by 11 — tomorrow's 8:30 wake-up gets decided tonight.",
-      floor: "Screens off by 11. Non-negotiable, especially on low days." }
+    { id: "land", name: "Land the plane", tick: false,
+      desc: "Dinner at the table, not the desk — then the Wind-down list below takes it from here." }
   ];
 
   var LOW_STEPS = [
@@ -320,7 +325,8 @@
     "Water, curtains, clothes.",
     "Ten minutes outside. Around the block counts. Standing in the yard counts.",
     "One 15-minute thing — any block's floor, your pick.",
-    "Tell Dad it's a low day. Out loud or by text. Information, not a confession."
+    "Tell Dad it's a low day. Out loud or by text. Information, not a confession.",
+    "Screens off by 11 tonight — especially tonight. Low days end on time too."
   ];
 
   var IDEAS = ["Weeding a bed", "Pruning", "Mowing & edging", "Gutter clearing", "Mulching", "Pressure-washing", "Shed clear-out", "Staining / oiling", "A planting project"];
@@ -378,6 +384,23 @@
   function activeStep(l) {
     for (var i = 0; i < l.steps.length; i++) if (!l.steps[i].done) return l.steps[i];
     return null;
+  }
+  function windTimes() {
+    var t = (state.windDown || "22:30").split(":");
+    var s = new Date(); s.setHours(+t[0] || 22, +t[1] || 30, 0, 0);
+    var e = new Date(s.getTime() + 30 * 60000);
+    function f(d) {
+      return "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+        "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
+    }
+    return { start: f(s), end: f(e) };
+  }
+  function windLabel() {
+    var t = (state.windDown || "22:30").split(":");
+    var h = +t[0] || 22, m = +t[1] || 30;
+    var ampm = h >= 12 ? "pm" : "am";
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + (m ? ":" + pad(m) : "") + ampm;
   }
   function looksLikeState(s) {
     return s && typeof s === "object" && typeof s.rev === "number" &&
@@ -476,6 +499,42 @@
           "</div></div>";
       });
       h += "</div>";
+
+      var W_STEPS = [
+        windLabel() + " — start the landing. Finish the current game or video; don’t start another.",
+        "Phone on charge, out of arm’s reach. Morning alarm set for 8:30.",
+        "Screens off by 11. Lights low.",
+        "In bed by 11:30 — book, music, or nothing."
+      ];
+      var w = windTimes();
+      var gcal = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        "&text=" + encodeURIComponent("Land the plane – wind-down") +
+        "&details=" + encodeURIComponent("Start the wind-down list in the Daily Map") +
+        "&dates=" + w.start + "/" + w.end +
+        "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY");
+      h += '<div class="card"><h3>Wind-down</h3>' +
+        '<p class="sub" style="margin-bottom:0.4rem;">Sleep is the load-bearing wall of this whole map — tomorrow’s 8:30 gets decided tonight, not tomorrow.</p>';
+      W_STEPS.forEach(function (s, i) {
+        var on = !!d.ticks["wind" + i];
+        h += '<div class="row' + (on ? " done" : "") + '">' +
+          '<button class="chk" data-act="tick" data-id="wind' + i + '" aria-pressed="' + on + '" aria-label="' + esc(s) + '">✓</button>' +
+          '<div><div class="r-name" style="font-weight:400;">' + esc(s) + "</div></div></div>";
+      });
+      h += '<div class="r-floor" style="margin-top:0.6rem;"><b>Floor</b>Phone on charge + screens off by 11. Holds even on low days.</div>' +
+        '<details><summary>The sleep rules (why this matters)</summary>' +
+        "<p>Your body clock genuinely runs late at 17 — that’s biology, not laziness. The fix isn’t willpower at midnight; it’s the same wake time every morning plus daylight soon after. Those two drag the clock earlier over a couple of weeks.</p>" +
+        "<p>Bad sleep and low mood feed each other in both directions. Protecting sleep is the single highest-leverage item on this entire map.</p>" +
+        "<ul class=\"week-list\">" +
+        "<li>No caffeine or energy drinks after 2pm — caffeine has a six-hour half-life, so a 4pm can is still half-active at 10.</li>" +
+        "<li>Bed is for sleeping. Game and scroll at the desk, not in bed — the brain files “bed = awake” fast and unfiles it slowly.</li>" +
+        "<li>Not asleep after ~20 minutes? Get up, dim light, do something boring, come back when heavy. Lying there fighting it trains the wrong thing.</li>" +
+        "<li>Room dark, cool, quiet. Weekend wake-up within an hour of weekdays.</li></ul></details>" +
+        '<div class="add-line" style="align-items:center;"><span style="flex:1;font-size:0.9rem;">Wind-down starts at</span>' +
+        '<input type="time" id="windtime" value="' + esc(state.windDown || "22:30") + '">' +
+        '<button class="btn-ghost" data-act="windtime">Keep</button></div>' +
+        '<div class="s-tools" style="margin-top:0.7rem;">' +
+        '<a class="mini" href="' + gcal + '" target="_blank" rel="noopener">Set a daily phone reminder (Google Calendar)</a>' +
+        '<button class="mini" data-act="ics">Reminder file for other calendar apps</button></div></div>';
 
       var rungs = state.ladders.map(function (l) {
         var a = activeStep(l);
@@ -836,6 +895,36 @@
       mutate(function () { state.amendments.push({ on: shortDate(), text: at }); });
       return;
     }
+    if (act === "windtime") {
+      var wt = val("windtime");
+      if (!wt) return;
+      mutate(function () { state.windDown = wt; });
+      return;
+    }
+    if (act === "ics") {
+      var w2 = windTimes();
+      var ics = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DailyMap//EN",
+        "BEGIN:VEVENT",
+        "UID:winddown-" + w2.start + "@daily-map",
+        "DTSTAMP:" + w2.start,
+        "DTSTART:" + w2.start,
+        "DTEND:" + w2.end,
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:Land the plane – wind-down",
+        "DESCRIPTION:Start the wind-down list in the Daily Map",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Wind-down", "TRIGGER:PT0S", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR"
+      ].join("\r\n");
+      var blob = new Blob([ics], { type: "text/calendar" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wind-down.ics";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      return;
+    }
 
     if (act === "backup-show") {
       var box = document.getElementById("backup-box");
@@ -912,6 +1001,7 @@
     var stored = null;
     try { stored = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) {}
     state = (looksLikeState(stored) && stored.rev >= embedded.rev) ? stored : embedded;
+    if (!state.windDown) state.windDown = "22:30";
 
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { storageOK = false; saveStatus = "blocked"; }
     render();
